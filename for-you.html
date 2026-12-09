@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>...</title>
+    <!-- استيراد خطوط عربية وإنجليزية أنيقة -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Playfair+Display:ital,wght@0,600;1,600&family=Poppins:wght@500;600&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root {
+            --bg-primary: #1a0b2e;
+            --bg-secondary: #2d144d;
+            --accent-purple: #9d4edd;
+            --accent-light: #e0aaff;
+            --card-bg: rgba(45, 20, 77, 0.72);
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: radial-gradient(circle at top right, #3c1866 0%, #1d0c33 50%, #120621 100%);
+            color: #f8f0ff;
+            min-height: 100vh;
+            margin: 0;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        .font-en {
+            font-family: 'Playfair Display', 'Poppins', serif;
+            direction: ltr;
+        }
+
+        /* خلفية البزازين الناعمة */
+        .cat-bg-layer {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .floating-cat {
+            position: absolute;
+            opacity: 0.32;
+            color: #e9d5ff;
+            filter: drop-shadow(0 4px 10px rgba(157, 78, 221, 0.35));
+            animation: floatSlow 9s ease-in-out infinite;
+        }
+
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-16px) rotate(4deg); }
+        }
+
+        /* تأثير انتقال المراحل */
+        .stage {
+            display: none;
+            opacity: 0;
+            transform: translateY(18px) scale(0.98);
+            transition: opacity 0.65s ease, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+            z-index: 10;
+            position: relative;
+        }
+
+        .stage.active {
+            display: flex;
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+
+        /* تصميم الظرف التفاعلي */
+        .envelope-wrapper {
+            perspective: 1000px;
+            cursor: pointer;
+            transition: transform 0.35s ease;
+        }
+
+        .envelope-wrapper:hover {
+            transform: translateY(-6px) scale(1.02);
+        }
+
+        .envelope {
+            position: relative;
+            width: 300px;
+            height: 200px;
+            background: linear-gradient(145deg, #6b2fa0, #4a1c75);
+            border-radius: 16px;
+            box-shadow: 0 22px 50px rgba(0, 0, 0, 0.55), 0 0 30px rgba(157, 78, 221, 0.35);
+            border: 1px solid rgba(224, 170, 255, 0.3);
+        }
+
+        @media (min-width: 640px) {
+            .envelope {
+                width: 340px;
+                height: 225px;
+            }
+        }
+
+        /* غطاء الظرف العلوي */
+        .envelope-flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 55%;
+            background: linear-gradient(180deg, #8338ec 0%, #5a189a 100%);
+            clip-path: polygon(0 0, 100% 0, 50% 100%);
+            transform-origin: top center;
+            transition: transform 0.75s cubic-bezier(0.4, 0, 0.2, 1), z-index 0.3s;
+            z-index: 4;
+            border-top-left-radius: 16px;
+            border-top-right-radius: 16px;
+        }
+
+        .envelope-wrapper.open .envelope-flap {
+            transform: rotateX(180deg);
+            z-index: 1;
+        }
+
+        /* جيب الظرف السفلي والجانبي */
+        .envelope-pocket {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, #5a189a 0%, #3c096c 100%);
+            clip-path: polygon(0 0, 50% 52%, 100% 0, 100% 100%, 0 100%);
+            border-radius: 16px;
+            z-index: 3;
+        }
+
+        /* الورقة الداخلية التي تخرج عند الفتح */
+        .envelope-letter {
+            position: absolute;
+            left: 8%;
+            right: 8%;
+            bottom: 12px;
+            height: 82%;
+            background: #f9f3ff;
+            border-radius: 12px;
+            z-index: 2;
+            transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.25s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .envelope-wrapper.open .envelope-letter {
+            transform: translateY(-75px);
+        }
+
+        /* بطاقات المرحلة الثالثة القابلة للكشف */
+        .reveal-card {
+            background: rgba(60, 22, 105, 0.65);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(224, 170, 255, 0.28);
+            border-radius: 20px;
+            transition: all 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            min-height: 185px;
+        }
+
+        .reveal-card:hover:not(.revealed) {
+            transform: translateY(-5px);
+            border-color: rgba(224, 170, 255, 0.65);
+            box-shadow: 0 14px 32px rgba(157, 78, 221, 0.28);
+        }
+
+        .reveal-card.revealed {
+            background: linear-gradient(145deg, rgba(90, 24, 154, 0.85), rgba(49, 14, 89, 0.9));
+            border-color: #e0aaff;
+            cursor: default;
+            box-shadow: 0 12px 35px rgba(157, 78, 221, 0.35);
+        }
+
+        .card-cover {
+            transition: opacity 0.4s ease, transform 0.4s ease;
+        }
+
+        .reveal-card.revealed .card-cover {
+            opacity: 0;
+            pointer-events: none;
+            transform: scale(0.92);
+        }
+
+        .card-content {
+            opacity: 0;
+            transform: translateY(10px);
+            transition: opacity 0.55s ease 0.15s, transform 0.55s ease 0.15s;
+        }
+
+        .reveal-card.revealed .card-content {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* صناديق زجاجية بنفسجية */
+        .glass-panel {
+            background: rgba(45, 18, 79, 0.72);
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(224, 170, 255, 0.24);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+        }
+
+        /* زر بنفسجي متوهج */
+        .btn-purple {
+            background: linear-gradient(135deg, #9d4edd 0%, #7b2cbf 100%);
+            border: 1px solid rgba(224, 170, 255, 0.4);
+            transition: all 0.28s ease;
+            box-shadow: 0 8px 24px rgba(123, 44, 191, 0.45);
+        }
+
+        .btn-purple:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 30px rgba(157, 78, 221, 0.65);
+            background: linear-gradient(135deg, #a855f7 0%, #8338ec 100%);
+        }
+
+        .btn-purple:active {
+            transform: scale(0.96);
+        }
+
+        /* الستيكرات النهائية */
+        .sticker-badge {
+            background: #fdf8ff;
+            border: 4px solid #ffffff;
+            border-radius: 22px;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35), 0 0 0 2px rgba(224, 170, 255, 0.45);
+            transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .sticker-badge:hover {
+            transform: rotate(-3deg) scale(1.05);
+        }
+
+        .sticker-badge:nth-child(2):hover {
+            transform: rotate(3deg) scale(1.05);
+        }
+
+        /* حركة الفراشات المرفرفة المتطايرة */
+        .butterfly-particle {
+            position: fixed;
+            pointer-events: none;
+            z-index: 50;
+            animation: butterflyFlight var(--duration, 4.2s) cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        .butterfly-wing-left {
+            transform-origin: 32px 32px;
+            animation: flapLeft 0.24s ease-in-out infinite alternate;
+        }
+
+        .butterfly-wing-right {
+            transform-origin: 32px 32px;
+            animation: flapRight 0.24s ease-in-out infinite alternate;
+        }
+
+        @keyframes flapLeft {
+            0% { transform: scaleX(1) rotate(0deg); }
+            100% { transform: scaleX(0.35) rotate(12deg); }
+        }
+
+        @keyframes flapRight {
+            0% { transform: scaleX(1) rotate(0deg); }
+            100% { transform: scaleX(0.35) rotate(-12deg); }
+        }
+
+        @keyframes butterflyFlight {
+            0% {
+                opacity: 0;
+                transform: translate(0, 0) scale(0.35) rotate(0deg);
+            }
+            15% {
+                opacity: 1;
+                transform: translate(calc(var(--tx) * 0.2), calc(var(--ty) * 0.2)) scale(1.05) rotate(calc(var(--rot) * 0.3));
+            }
+            55% {
+                opacity: 1;
+                transform: translate(calc(var(--tx) * 0.65 + var(--sway, 35px)), calc(var(--ty) * 0.6)) scale(1) rotate(calc(var(--rot) * 0.7));
+            }
+            100% {
+                opacity: 0;
+                transform: translate(var(--tx), var(--ty)) scale(0.85) rotate(var(--rot));
+            }
+        }
+
+        /* شريط التقدم للانتقال التلقائي */
+        .progress-bar-fill {
+            width: 0%;
+            transition: width 4.5s linear;
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center p-4 sm:p-6">
+
+    <!-- طبقة خلفية البزازين البنفسجية اللطيفة -->
+    <div class="cat-bg-layer" id="catBackground" aria-hidden="true"></div>
+
+    <!-- حاوية الفراشات المتطايرة -->
+    <div id="butterflyContainer" aria-hidden="true"></div>
+
+    <!-- =========================================================
+         المرحلة 1: الظرف المغلق (open me)
+    ========================================================== -->
+    <main id="stage1" class="stage active flex-col items-center justify-center w-full max-w-md text-center">
+        <div class="mb-7">
+            <span class="font-en inline-block px-6 py-2 rounded-full text-2xl sm:text-3xl font-semibold tracking-wider text-purple-100 bg-purple-900/50 border border-purple-300/30 shadow-lg animate-pulse">
+                open me
+            </span>
+        </div>
+
+        <div id="envelopeTrigger" class="envelope-wrapper" role="button" tabindex="0" aria-label="open me">
+            <div class="envelope">
+                <div class="envelope-flap"></div>
+                <div class="envelope-letter">
+                    <!-- رسمة بزاونة صغيرة داخل الورقة -->
+                    <svg class="w-12 h-12 text-purple-700" viewBox="0 0 64 64" fill="currentColor">
+                        <path d="M16 14 L22 26 C25 25 28 24 32 24 C36 24 39 25 42 26 L48 14 L51 31 C53 34 54 38 54 42 C54 51 44 56 32 56 C20 56 10 51 10 42 C10 38 11 34 13 31 Z M23 39 A3 3 0 1 0 23 45 A3 3 0 1 0 23 39 Z M41 39 A3 3 0 1 0 41 45 A3 3 0 1 0 41 39 Z M29 46 L35 46 L32 49 Z"/>
+                    </svg>
+                </div>
+                <div class="envelope-pocket"></div>
+                <!-- ختم شمعي صغير على الظرف -->
+                <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-10 w-12 h-12 rounded-full bg-purple-200/95 shadow-md flex items-center justify-center border-2 border-purple-400">
+                    <svg class="w-6 h-6 text-purple-800" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                    </svg>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- =========================================================
+         المرحلة 2: السؤال الأول
+    ========================================================== -->
+    <section id="stage2" class="stage flex-col items-center justify-center w-full max-w-md">
+        <div class="glass-panel rounded-3xl p-7 sm:p-9 w-full text-center">
+            <!-- أيقونة قطة صغيرة أعلى البطاقة -->
+            <div class="w-16 h-16 mx-auto mb-5 rounded-2xl bg-purple-500/20 border border-purple-300/30 flex items-center justify-center">
+                <svg class="w-9 h-9 text-purple-200" viewBox="0 0 64 64" fill="currentColor">
+                    <path d="M15 12 L23 25 C26 24 29 23.5 32 23.5 C35 23.5 38 24 41 25 L49 12 L52 30 C54 33 55 37 55 41 C55 50.5 44.7 56 32 56 C19.3 56 9 50.5 9 41 C9 37 10 33 12 30 Z M23 38 A3 3 0 1 0 23 44 A3 3 0 1 0 23 38 Z M41 38 A3 3 0 1 0 41 44 A3 3 0 1 0 41 38 Z M32 45 L29 48 L35 48 Z"/>
+                </svg>
+            </div>
+
+            <h1 class="text-2xl sm:text-3xl font-bold text-purple-50 mb-6 leading-relaxed">
+                منو اكثر واحد يحبه مصطفى؟🙏🏻
+            </h1>
+
+            <form id="q1Form" class="space-y-4" novalidate>
+                <input
+                    type="text"
+                    id="q1Input"
+                    autocomplete="off"
+                    placeholder="اكتبي الجواب هنا..."
+                    class="w-full px-5 py-3.5 rounded-2xl bg-purple-950/70 border border-purple-300/35 text-white placeholder-purple-300/50 text-center text-lg focus:outline-none focus:border-purple-300 focus:ring-2 focus:ring-purple-400/30 transition"
+                >
+                <button type="submit" class="btn-purple w-full py-3.5 rounded-2xl font-bold text-lg text-white">
+                    تأكيد الإجابة
+                </button>
+            </form>
+
+            <!-- منطقة ظهور الرسائل -->
+            <div id="q1Feedback" class="mt-5 min-h-[2.5rem] flex flex-col items-center justify-center"></div>
+        </div>
+    </section>
+
+    <!-- =========================================================
+         المرحلة 3: البطاقات الثلاث التفاعلية
+    ========================================================== -->
+    <section id="stage3" class="stage flex-col items-center justify-center w-full max-w-4xl">
+        <div class="text-center mb-7 px-2">
+            <h2 class="text-2xl sm:text-4xl font-extrabold text-transparent bg-clip-text bg-gradient-to-l from-purple-100 via-fuchsia-200 to-purple-100 leading-snug">
+                اكثر شغلة تخليج ملائكة بعيني
+            </h2>
+            <p class="text-purple-200/80 text-sm sm:text-base mt-2">
+                اضغطي على كل بطاقة حتى تكتشفين شنو بداخلها
+            </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5 w-full">
+            <!-- البطاقة الأولى -->
+            <div class="reveal-card p-6 flex items-center justify-center text-center" data-card="1" role="button" tabindex="0">
+                <div class="card-cover absolute inset-0 flex flex-col items-center justify-center p-6">
+                    <div class="w-14 h-14 rounded-full bg-purple-400/20 border border-purple-200/30 flex items-center justify-center mb-3">
+                        <span class="text-xl font-bold text-purple-100">1</span>
+                    </div>
+                    <span class="text-purple-200 font-semibold text-base">اضغطي للفتح</span>
+                </div>
+                <div class="card-content">
+                    <p class="text-lg sm:text-xl font-semibold text-purple-50 leading-relaxed">
+                        جمالج الماكو مثله يروح مصطفى اكص ايدي اذا انتِ انخلقتي من طين انتِ صرتي من سُكر
+                    </p>
+                </div>
+            </div>
+
+            <!-- البطاقة الثانية -->
+            <div class="reveal-card p-6 flex items-center justify-center text-center" data-card="2" role="button" tabindex="0">
+                <div class="card-cover absolute inset-0 flex flex-col items-center justify-center p-6">
+                    <div class="w-14 h-14 rounded-full bg-purple-400/20 border border-purple-200/30 flex items-center justify-center mb-3">
+                        <span class="text-xl font-bold text-purple-100">2</span>
+                    </div>
+                    <span class="text-purple-200 font-semibold text-base">اضغطي للفتح</span>
+                </div>
+                <div class="card-content">
+                    <p class="text-lg sm:text-xl font-semibold text-purple-50 leading-relaxed">
+                        ضحكتج اللي تسوى الدنيا وما بيها لو العالم يسمعون ضحكتج مثل ما اني اسمعها راح تنحل مشكلة التعصب بالعالم
+                    </p>
+                </div>
+            </div>
+
+            <!-- البطاقة الثالثة -->
+            <div class="reveal-card p-6 flex items-center justify-center text-center" data-card="3" role="button" tabindex="0">
+                <div class="card-cover absolute inset-0 flex flex-col items-center justify-center p-6">
+                    <div class="w-14 h-14 rounded-full bg-purple-400/20 border border-purple-200/30 flex items-center justify-center mb-3">
+                        <span class="text-xl font-bold text-purple-100">3</span>
+                    </div>
+                    <span class="text-purple-200 font-semibold text-base">اضغطي للفتح</span>
+                </div>
+                <div class="card-content">
+                    <p class="text-lg sm:text-xl font-semibold text-purple-50 leading-relaxed">
+                        عقليتج و روحج وقلبج الطيب اللي يتمنى الخير للكل لان هو الخير بحد ذاته
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- زر الانتقال للمرحلة الرابعة (يظهر بعد فتح البطاقات الثلاث) -->
+        <div id="stage3NextWrapper" class="mt-8 opacity-0 pointer-events-none transition-all duration-500 transform translate-y-3">
+            <button id="toStage4Btn" class="btn-purple px-9 py-3.5 rounded-2xl font-bold text-lg text-white">
+                كملي المفاجأة
+            </button>
+        </div>
+    </section>
+
+    <!-- =========================================================
+         المرحلة 4: السؤال الثاني (شكد احبج اني؟)
+    ========================================================== -->
+    <section id="stage4" class="stage flex-col items-center justify-center w-full max-w-md">
+        <div class="glass-panel rounded-3xl p-7 sm:p-9 w-full text-center">
+            <h2 class="text-2xl sm:text-3xl font-bold text-purple-50 mb-6 leading-relaxed">
+                شكد احبج اني؟
+            </h2>
+
+            <form id="q2Form" class="space-y-4" novalidate>
+                <input
+                    type="text"
+                    id="q2Input"
+                    autocomplete="off"
+                    placeholder="اكتبي الجواب..."
+                    class="w-full px-5 py-3.5 rounded-2xl bg-purple-950/70 border border-purple-300/35 text-white placeholder-purple-300/50 text-center text-lg focus:outline-none focus:border-purple-300 focus:ring-2 focus:ring-purple-400/30 transition"
+                >
+                <button type="submit" id="q2SubmitBtn" class="btn-purple w-full py-3.5 rounded-2xl font-bold text-lg text-white">
+                    إرسال
+                </button>
+            </form>
+
+            <!-- رسالة الرد والانتظار التلقائي -->
+            <div id="q2Feedback" class="mt-6 hidden">
+                <div class="p-5 rounded-2xl bg-purple-900/60 border border-purple-300/35">
+                    <p class="text-lg sm:text-xl font-semibold text-purple-50 leading-relaxed">
+                        هو اني بنفسي مجاي استوعب كمية مشاعري تجاهج نوب اعبر عنها ااا صعبة بس الله يعرف
+                    </p>
+                    <div class="w-full h-1.5 bg-purple-950 rounded-full overflow-hidden mt-4">
+                        <div id="autoRedirectBar" class="progress-bar-fill h-full bg-gradient-to-r from-purple-300 to-fuchsia-300 rounded-full"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- =========================================================
+         المرحلة 5: الرسالة النهائية + ستيكرات البزازين + زر القلب والورود
+    ========================================================== -->
+    <section id="stage5" class="stage flex-col items-center justify-center w-full max-w-2xl my-6">
+        <div class="glass-panel rounded-3xl p-7 sm:p-10 w-full text-center relative overflow-hidden">
+            <!-- زخرفة علوية ناعمة -->
+            <div class="w-20 h-1.5 mx-auto mb-6 rounded-full bg-gradient-to-r from-purple-400 via-fuchsia-300 to-purple-400 opacity-80"></div>
+
+            <!-- نص الرسالة النهائية بالضبط -->
+            <p class="text-xl sm:text-2xl font-bold text-purple-50 leading-loose sm:leading-[2.1] tracking-wide mb-9">
+                يروح مصطفى انتِ ما اريد ابالغ بمشاعري علمود تحسين بيها اريد بس اكول بكل بساطة شكد اني محظوظ بيج و اريدج دائمًا بحياتي لان حرفيًا ما اكدر اعيش بدونج احس او متأكد انخلقت علمود احبج فديتج اني بس محح💋
+            </p>
+
+            <!-- ستيكرات البزازين تحت الرسالة -->
+            <div class="flex flex-wrap items-center justify-center gap-6 sm:gap-8 mb-9">
+                <!-- الستيكر الأول: بزونة شايلة وردة ومكتوب عليها تشبهج -->
+                <div class="sticker-badge p-4 w-40 sm:w-44 flex flex-col items-center">
+                    <svg class="w-28 h-28" viewBox="0 0 140 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <!-- جسم القطة البيضاء اللطيفة -->
+                        <ellipse cx="70" cy="98" rx="30" ry="26" fill="#F3E8FF" stroke="#4C1D95" stroke-width="3"/>
+                        <!-- ذيل القطة -->
+                        <path d="M98 106 C115 102, 118 82, 106 78" stroke="#4C1D95" stroke-width="4" stroke-linecap="round"/>
+                        <!-- رأس القطة -->
+                        <path d="M42 56 L46 28 L63 43 C67 42 73 42 77 43 L94 28 L98 56 C103 62 104 71 100 78 C95 87 83 91 70 91 C57 91 45 87 40 78 C36 71 37 62 42 56 Z" fill="#FAF5FF" stroke="#4C1D95" stroke-width="3" stroke-linejoin="round"/>
+                        <!-- أذنين داخلية وردية -->
+                        <polygon points="48,36 51,48 59,44" fill="#F472B6"/>
+                        <polygon points="92,36 89,48 81,44" fill="#F472B6"/>
+                        <!-- عيون لطيفة -->
+                        <circle cx="58" cy="63" r="4.5" fill="#2E1065"/>
+                        <circle cx="59.5" cy="61.5" r="1.5" fill="#FFFFFF"/>
+                        <circle cx="82" cy="63" r="4.5" fill="#2E1065"/>
+                        <circle cx="83.5" cy="61.5" r="1.5" fill="#FFFFFF"/>
+                        <!-- خدود -->
+                        <ellipse cx="50" cy="70" rx="5" ry="3" fill="#F9A8D4" opacity="0.8"/>
+                        <ellipse cx="90" cy="70" rx="5" ry="3" fill="#F9A8D4" opacity="0.8"/>
+                        <!-- أنف وفم -->
+                        <polygon points="67,69 73,69 70,73" fill="#EC4899"/>
+                        <path d="M64 75 Q70 79 70 73 Q70 79 76 75" stroke="#4C1D95" stroke-width="2.5" stroke-linecap="round"/>
+                        <!-- ساق الوردة -->
+                        <path d="M70 112 L88 76" stroke="#16A34A" stroke-width="3.5" stroke-linecap="round"/>
+                        <ellipse cx="81" cy="92" rx="6" ry="3" transform="rotate(-25 81 92)" fill="#22C55E"/>
+                        <!-- الوردة الحمراء/الوردية -->
+                        <circle cx="90" cy="72" r="10" fill="#E11D48" stroke="#881337" stroke-width="2"/>
+                        <path d="M85 70 C88 66, 94 67, 94 72 C94 76, 87 77, 86 73" stroke="#FDA4AF" stroke-width="2" stroke-linecap="round"/>
+                        <!-- أيادي القطة ماسكة الوردة -->
+                        <ellipse cx="64" cy="96" rx="8" ry="6" fill="#FAF5FF" stroke="#4C1D95" stroke-width="2.5"/>
+                        <ellipse cx="78" cy="94" rx="8" ry="6" fill="#FAF5FF" stroke="#4C1D95" stroke-width="2.5"/>
+                    </svg>
+                    <span class="mt-2 px-4 py-1 rounded-full bg-purple-700 text-white font-bold text-base shadow-sm">
+                        تشبهج
+                    </span>
+                </div>
+
+            <!-- زر القلب والفراشات -->
+            <div class="pt-2">
+                <button id="heartButterflyBtn" class="btn-purple px-8 py-4 rounded-full font-extrabold text-lg sm:text-xl text-white inline-flex items-center justify-center gap-3 shadow-xl">
+                    <svg class="w-6 h-6 text-pink-200 animate-pulse" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                    </svg>
+                    <span>هذا قلبي لما احجي وياج اضغطي عليه</span>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        // ==========================================
+        // 1. توليد خلفية البزازين البنفسجية الكثيفة والواضحة
+        // ==========================================
+        function createCatBackground() {
+            const container = document.getElementById('catBackground');
+            const catCount = window.innerWidth < 640 ? 22 : 36;
+            const catSvgTemplates = [
+                // وجه بزاونة لطيفة بعيون وشارب وأذنين
+                `
+                <svg viewBox="0 0 80 80" width="100%" height="100%" fill="none">
+                    <path d="M18 32 L22 12 L36 24 C38.5 23.5 41.5 23.5 44 24 L58 12 L62 32 C66 37 68 43 66 50 C63 60 53 65 40 65 C27 65 17 60 14 50 C12 43 14 37 18 32 Z" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/>
+                    <polygon points="24,18 26,28 33,24" fill="currentColor" fill-opacity="0.45"/>
+                    <polygon points="56,18 54,28 47,24" fill="currentColor" fill-opacity="0.45"/>
+                    <circle cx="31" cy="41" r="3.2" fill="currentColor"/>
+                    <circle cx="49" cy="41" r="3.2" fill="currentColor"/>
+                    <polygon points="37.5,46 42.5,46 40,49.5" fill="currentColor"/>
+                    <path d="M34 52 Q40 56 40 50 Q40 56 46 52" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+                    <line x1="10" y1="44" x2="22" y2="46" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                    <line x1="10" y1="50" x2="22" y2="50" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                    <line x1="70" y1="44" x2="58" y2="46" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                    <line x1="70" y1="50" x2="58" y2="50" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+                `,
+                // بزاونة جالسة كاملة بذيل وأذنين
+                `
+                <svg viewBox="0 0 80 80" width="100%" height="100%" fill="none">
+                    <path d="M54 62 C66 60, 69 47, 61 43" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+                    <ellipse cx="40" cy="54" rx="17" ry="15" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="2.5"/>
+                    <path d="M25 32 L28 16 L37 24 C39 23.5 41 23.5 43 24 L52 16 L55 32 C58 35 58 40 55 44 C52 48 46 50 40 50 C34 50 28 48 25 44 C22 40 22 35 25 32 Z" fill="currentColor" fill-opacity="0.28" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>
+                    <path d="M32 35 Q35 32 38 35" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+                    <path d="M42 35 Q45 32 48 35" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+                    <polygon points="38,39 42,39 40,41.5" fill="currentColor"/>
+                </svg>
+                `
+            ];
+
+            const cols = window.innerWidth < 640 ? 4 : 6;
+            const rows = Math.ceil(catCount / cols);
+
+            for (let i = 0; i < catCount; i++) {
+                const catEl = document.createElement('div');
+                catEl.className = 'floating-cat';
+                const size = Math.floor(Math.random() * 34) + 52; // 52px - 86px واضحة وبارزة
+                const col = i % cols;
+                const row = Math.floor(i / cols);
+
+                const cellWidth = 100 / cols;
+                const cellHeight = 100 / rows;
+                const leftPos = col * cellWidth + (Math.random() * (cellWidth * 0.55));
+                const topPos = row * cellHeight + (Math.random() * (cellHeight * 0.55));
+
+                catEl.style.width = `${size}px`;
+                catEl.style.height = `${size}px`;
+                catEl.style.left = `${Math.min(leftPos, 92)}%`;
+                catEl.style.top = `${Math.min(topPos, 92)}%`;
+                catEl.style.animationDelay = `${(Math.random() * 6).toFixed(2)}s`;
+                catEl.style.animationDuration = `${(6 + Math.random() * 5).toFixed(2)}s`;
+                catEl.innerHTML = catSvgTemplates[i % catSvgTemplates.length];
+                container.appendChild(catEl);
+            }
+        }
+
+        // ==========================================
+        // 2. إدارة التنقل بين المراحل
+        // ==========================================
+        function switchStage(fromId, toId) {
+            const fromEl = document.getElementById(fromId);
+            const toEl = document.getElementById(toId);
+
+            fromEl.style.opacity = '0';
+            fromEl.style.transform = 'translateY(-15px) scale(0.98)';
+
+            setTimeout(() => {
+                fromEl.classList.remove('active');
+                toEl.classList.add('active');
+                // إعادة ضبط الانيميشن للدخول
+                requestAnimationFrame(() => {
+                    toEl.style.opacity = '1';
+                    toEl.style.transform = 'translateY(0) scale(1)';
+                });
+            }, 420);
+        }
+
+        // ==========================================
+        // 3. المرحلة 1: فتح الظرف
+        // ==========================================
+        const envelopeTrigger = document.getElementById('envelopeTrigger');
+        let envelopeOpened = false;
+
+        function handleEnvelopeOpen() {
+            if (envelopeOpened) return;
+            envelopeOpened = true;
+            envelopeTrigger.classList.add('open');
+            setTimeout(() => {
+                switchStage('stage1', 'stage2');
+                setTimeout(() => document.getElementById('q1Input').focus(), 500);
+            }, 1150);
+        }
+
+        envelopeTrigger.addEventListener('click', handleEnvelopeOpen);
+        envelopeTrigger.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') handleEnvelopeOpen();
+        });
+
+        // ==========================================
+        // 4. المرحلة 2: التحقق من السؤال الأول
+        // ==========================================
+        const q1Form = document.getElementById('q1Form');
+        const q1Input = document.getElementById('q1Input');
+        const q1Feedback = document.getElementById('q1Feedback');
+
+        function normalizeArabicName(str) {
+            return str
+                .trim()
+                .replace(/[أإآٱ]/g, 'ا')
+                .replace(/\s+/g, '');
+        }
+
+        q1Form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const rawVal = q1Input.value.trim();
+            const normalized = normalizeArabicName(rawVal);
+
+            if (!rawVal) {
+                q1Feedback.innerHTML = `<p class="text-purple-200 font-semibold">اكتبي الاسم اول شي</p>`;
+                return;
+            }
+
+            if (normalized === 'الاء') {
+                q1Input.disabled = true;
+                q1Feedback.innerHTML = `
+                    <p class="text-emerald-300 font-bold text-lg sm:text-xl animate-bounce">
+                        صح عفية عليج همزين تدرين
+                    </p>
+                `;
+                setTimeout(() => {
+                    switchStage('stage2', 'stage3');
+                }, 1700);
+            } else if (normalized === 'اني') {
+                q1Feedback.innerHTML = `
+                    <p class="text-rose-300 font-bold text-lg sm:text-xl">
+                        منو انتَِ؟
+                    </p>
+                `;
+                q1Input.value = '';
+                q1Input.focus();
+            } else {
+                q1Feedback.innerHTML = `
+                    <p class="text-purple-200 font-semibold text-base">
+                        حاولي مرة ثانية، فكري زين
+                    </p>
+                `;
+                q1Input.focus();
+            }
+        });
+
+        // ==========================================
+        // 5. المرحلة 3: البطاقات الثلاث التفاعلية
+        // ==========================================
+        const cards = document.querySelectorAll('.reveal-card');
+        const revealedSet = new Set();
+        const stage3NextWrapper = document.getElementById('stage3NextWrapper');
+        const toStage4Btn = document.getElementById('toStage4Btn');
+
+        cards.forEach((card) => {
+            const revealAction = () => {
+                const cardId = card.getAttribute('data-card');
+                if (!revealedSet.has(cardId)) {
+                    revealedSet.add(cardId);
+                    card.classList.add('revealed');
+                }
+                if (revealedSet.size === 3) {
+                    stage3NextWrapper.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-3');
+                }
+            };
+
+            card.addEventListener('click', revealAction);
+            card.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') revealAction();
+            });
+        });
+
+        toStage4Btn.addEventListener('click', () => {
+            switchStage('stage3', 'stage4');
+            setTimeout(() => document.getElementById('q2Input').focus(), 500);
+        });
+
+        // ==========================================
+        // 6. المرحلة 4: السؤال الثاني والانتقال التلقائي
+        // ==========================================
+        const q2Form = document.getElementById('q2Form');
+        const q2Input = document.getElementById('q2Input');
+        const q2SubmitBtn = document.getElementById('q2SubmitBtn');
+        const q2Feedback = document.getElementById('q2Feedback');
+        const autoRedirectBar = document.getElementById('autoRedirectBar');
+        let q2Solved = false;
+
+        q2Form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            if (q2Solved) return;
+
+            const answer = q2Input.value.trim();
+
+            if (answer === 'شكد' || answer === 'شكد؟') {
+                q2Solved = true;
+                q2Input.disabled = true;
+                q2SubmitBtn.disabled = true;
+                q2SubmitBtn.classList.add('opacity-50', 'cursor-not-allowed');
+
+                q2Feedback.classList.remove('hidden');
+
+                // تشغيل شريط الانتظار البصري
+                requestAnimationFrame(() => {
+                    autoRedirectBar.style.width = '100%';
+                });
+
+                // الانتقال التلقائي للصفحة النهائية بعد قراءة الرسالة
+                setTimeout(() => {
+                    switchStage('stage4', 'stage5');
+                }, 4600);
+            } else {
+                // اهتزاز خفيف لحقل الإدخال إذا كتبت إجابة مختلفة
+                q2Input.classList.add('border-rose-400');
+                q2Input.placeholder = 'جربي تكتبين: شكد';
+                q2Input.value = '';
+                q2Input.focus();
+                setTimeout(() => q2Input.classList.remove('border-rose-400'), 1000);
+            }
+        });
+
+        // ==========================================
+        // 7. المرحلة 5: زر القلب وإطلاق الورود عند كل ضغطة
+        // ==========================================
+        // 7. المرحلة 5: زر القلب وإطلاق الفراشات عند كل ضغطة
+        // ==========================================
+        const heartButterflyBtn = document.getElementById('heartButterflyBtn');
+        const butterflyContainer = document.getElementById('butterflyContainer');
+
+        // ألوان فراشات متناغمة مع الثيم البنفسجي والوردي والذهبي
+        const butterflyPalettes = [
+            { upper: '#e879f9', lower: '#c084fc', accent: '#fdf4ff', body: '#4c1d95' }, // بنفسجي مشرق
+            { upper: '#f472b6', lower: '#fb7185', accent: '#fff1f2', body: '#831843' }, // وردي ناعم
+            { upper: '#c084fc', lower: '#818cf8', accent: '#eef2ff', body: '#312e81' }, // لافندر أزرق
+            { upper: '#f59e0b', lower: '#fbbf24', accent: '#fef3c7', body: '#78350f' }, // ذهبي دافئ
+            { upper: '#d946ef', lower: '#a855f7', accent: '#fae8ff', body: '#581c87' }  // فوشيا ملكي
+        ];
+
+        function createButterflySVG(palette) {
+            return `
+                <svg viewBox="0 0 64 64" width="100%" height="100%" overflow="visible">
+                    <!-- الجناح الأيسر -->
+                    <g class="butterfly-wing-left">
+                        <path d="M31 30 C20 12, 4 14, 7 29 C9 37, 21 37, 31 33 Z" fill="${palette.upper}" stroke="${palette.body}" stroke-width="1.4"/>
+                        <path d="M31 34 C20 36, 10 46, 16 53 C21 58, 29 48, 31 37 Z" fill="${palette.lower}" stroke="${palette.body}" stroke-width="1.4"/>
+                        <circle cx="16" cy="25" r="3" fill="${palette.accent}" opacity="0.85"/>
+                        <circle cx="20" cy="45" r="2.2" fill="${palette.accent}" opacity="0.8"/>
+                    </g>
+                    <!-- الجناح الأيمن -->
+                    <g class="butterfly-wing-right">
+                        <path d="M33 30 C44 12, 60 14, 57 29 C55 37, 43 37, 33 33 Z" fill="${palette.upper}" stroke="${palette.body}" stroke-width="1.4"/>
+                        <path d="M33 34 C44 36, 54 46, 48 53 C43 58, 35 48, 33 37 Z" fill="${palette.lower}" stroke="${palette.body}" stroke-width="1.4"/>
+                        <circle cx="48" cy="25" r="3" fill="${palette.accent}" opacity="0.85"/>
+                        <circle cx="44" cy="45" r="2.2" fill="${palette.accent}" opacity="0.8"/>
+                    </g>
+                    <!-- جسم الفراشة وقرون الاستشعار -->
+                    <rect x="30.5" y="22" width="3" height="22" rx="1.5" fill="${palette.body}"/>
+                    <path d="M31 22 Q27 15 24 14" stroke="${palette.body}" stroke-width="1.4" stroke-linecap="round" fill="none"/>
+                    <path d="M33 22 Q37 15 40 14" stroke="${palette.body}" stroke-width="1.4" stroke-linecap="round" fill="none"/>
+                </svg>
+            `;
+        }
+
+        function spawnButterflies(originX, originY) {
+            const burstCount = 15; // عدد الفراشات في كل ضغطة
+
+            for (let i = 0; i < burstCount; i++) {
+                const butterfly = document.createElement('div');
+                butterfly.className = 'butterfly-particle';
+
+                const size = Math.floor(Math.random() * 24) + 32; // 32px إلى 56px
+                const palette = butterflyPalettes[Math.floor(Math.random() * butterflyPalettes.length)];
+                butterfly.innerHTML = createButterflySVG(palette);
+
+                // نقطة الانطلاق حول الزر
+                const startX = originX + (Math.random() * 160 - 80);
+                const startY = originY + (Math.random() * 36 - 18);
+
+                // مسار طيران الفراشات للأعلى واليمين واليسار
+                const angle = (-Math.PI / 2) + (Math.random() * 2.3 - 1.15);
+                const distance = 220 + Math.random() * 380;
+                const tx = Math.cos(angle) * distance;
+                const ty = Math.sin(angle) * distance - 90;
+                const sway = (Math.random() > 0.5 ? 1 : -1) * (25 + Math.random() * 45) + 'px';
+                const rot = (Math.random() * 70 - 35) + 'deg';
+                const duration = (3.2 + Math.random() * 1.8).toFixed(2) + 's';
+
+                butterfly.style.width = `${size}px`;
+                butterfly.style.height = `${size}px`;
+                butterfly.style.left = `${startX}px`;
+                butterfly.style.top = `${startY}px`;
+                butterfly.style.setProperty('--tx', `${tx}px`);
+                butterfly.style.setProperty('--ty', `${ty}px`);
+                butterfly.style.setProperty('--sway', sway);
+                butterfly.style.setProperty('--rot', rot);
+                butterfly.style.setProperty('--duration', duration);
+
+                butterflyContainer.appendChild(butterfly);
+
+                setTimeout(() => {
+                    butterfly.remove();
+                }, 5200);
+            }
+        }
+
+        heartButterflyBtn.addEventListener('click', () => {
+            const rect = heartButterflyBtn.getBoundingClientRect();
+            const centerX = rect.left + rect.width / 2;
+            const centerY = rect.top + rect.height / 2;
+            spawnButterflies(centerX, centerY);
+        });
+
+        // تهيئة الخلفية عند تحميل الصفحة
+        window.addEventListener('DOMContentLoaded', createCatBackground);
+    </script>
+</body>
+</html>
